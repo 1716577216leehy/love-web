@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我们的专属小宇宙</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-12deg); }
+      50% { transform: rotate(12deg); }
+      75% { transform: rotate(-8deg); }
+    }
+    .animate-shake { animation: shake 0.5s ease-in-out infinite; }
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .view-animate { animation: viewEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  </style>
+</head>
+<body class="bg-pink-50 text-gray-800 min-h-screen flex flex-col max-w-md mx-auto shadow-xl relative pb-10">
+
+  <!-- 顶部状态栏 -->
+  <header class="bg-white/85 backdrop-blur-md sticky top-0 z-20 px-4 py-3.5 flex justify-between items-center border-b border-pink-100">
+    <div class="flex items-center gap-2.5">
+      <button id="hub-back-btn" onclick="openHub()" title="全部功能" class="hidden w-9 h-9 rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-600 flex items-center justify-center font-bold transition active:scale-90">
+        ⊞
+      </button>
+      <div onclick="openHub()" class="cursor-pointer">
+        <h1 id="header-title" class="text-base font-bold text-pink-600 leading-tight">💕 专属小宇宙</h1>
+        <p id="header-subtitle" class="text-[11px] text-gray-400">正在同步云端数据...</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <div class="bg-pink-100 text-pink-600 px-3 py-1 rounded-full text-xs font-bold">
+        💖 <span id="points-display">--</span>
+      </div>
+      <button onclick="openAdminModal()" title="后台配置" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-pink-100 flex items-center justify-center text-gray-500 transition">
+        ⚙️
+      </button>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="flex-1 p-5 overflow-x-hidden">
+
+    <!-- ================= 独立功能导航大厅（Hub） ================= -->
+    <section id="view-hub" class="view-animate space-y-5">
+      <div class="bg-gradient-to-br from-pink-500 via-rose-500 to-pink-400 rounded-3xl p-5 text-white shadow-md relative overflow-hidden">
+        <div class="relative z-10">
+          <span class="text-[11px] bg-white/20 px-2.5 py-1 rounded-full">✨ 我们的双人云端空间</span>
+          <h2 class="text-xl font-bold mt-2.5">今天想玩点什么？</h2>
+          <p class="text-xs text-pink-100 mt-1">点击下方任意功能卡片进入，随时点左上角 ⊞ 切换</p>
+        </div>
+        <span class="text-7xl absolute -right-2 -bottom-3 opacity-20 select-none">🪐</span>
+      </div>
+
+      <div>
+        <div class="flex justify-between items-center mb-3 px-1">
+          <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider">全部功能</h3>
+          <span class="text-[11px] text-gray-400" id="module-count-label">3 个模块</span>
+        </div>
+        <div id="hub-grid" class="grid grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- ================= 功能 1：扭蛋机 ================= -->
+    <section id="view-gacha" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-pink-100 text-center">
+        <div class="flex justify-center items-center gap-2 mb-3">
+          <span class="bg-pink-100 text-pink-600 text-xs px-3 py-1 rounded-full">
+            今日剩余：<strong id="chance-display">1</strong> 次
+          </span>
+          <button onclick="resetChance()" class="text-xs text-gray-400 underline">重置次数</button>
+        </div>
+
+        <h2 class="text-xl font-bold mb-2">每日恋爱扭蛋机</h2>
+        <p class="text-sm text-gray-500 mb-6">可能抽到甜蜜特权，也可能触发趣味小惩罚~</p>
+
+        <div id="gacha-machine" class="w-40 h-40 mx-auto bg-gradient-to-b from-pink-300 to-rose-400 rounded-full flex items-center justify-center shadow-lg border-4 border-white mb-6 relative">
+          <span class="text-6xl select-none">🔮</span>
+        </div>
+
+        <button id="draw-btn" onclick="playGacha()" class="w-full py-3.5 bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold rounded-2xl shadow-md active:scale-95 transition">
+          扭一下！(免费)
+        </button>
+
+        <div class="mt-4 pt-3 border-t border-pink-50">
+          <button onclick="toggleOdds()" class="text-xs text-gray-400 hover:text-pink-500">
+            查看当前奖池与概率 ▾
+          </button>
+          <div id="odds-preview" class="hidden mt-3 text-left bg-pink-50/50 rounded-xl p-3 space-y-2 text-xs text-gray-600"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-pink-100">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-sm font-bold text-gray-600">🎒 我的卡包（奖励 & 惩罚）</h3>
+          <span class="text-xs text-gray-400" id="coupon-count">0 张可用</span>
+        </div>
+        <ul id="coupon-list" class="space-y-2 text-sm text-gray-600"></ul>
+      </div>
+    </section>
+
+    <!-- ================= 功能 2：兑换商城 ================= -->
+    <section id="view-shop" class="hidden space-y-4">
+      <div class="bg-gradient-to-r from-pink-500 to-rose-400 rounded-2xl p-4 text-white flex justify-between items-center shadow-sm">
+        <div>
+          <p class="text-xs opacity-90">当前可用心动积分</p>
+          <p class="text-2xl font-bold mt-0.5">💖 <span id="shop-points-display">--</span></p>
+        </div>
+        <span class="text-xs bg-white/20 px-3 py-1.5 rounded-full">兑换后自动存入卡包</span>
+      </div>
+      <div id="shop-grid" class="grid grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ================= 功能 3：观影墙 ================= -->
+    <section id="view-movies" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-pink-100 flex justify-between items-center">
+        <div class="flex items-center gap-1 bg-pink-50 p-1 rounded-xl">
+          <button id="role-boy" onclick="setRole('boy')" class="w-10 h-8 rounded-lg bg-white shadow-sm text-base flex items-center justify-center transition">👦</button>
+          <button id="role-girl" onclick="setRole('girl')" class="w-10 h-8 rounded-lg text-base opacity-50 flex items-center justify-center transition">👧</button>
+        </div>
+        <button onclick="openAddMovieModal()" class="bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm active:scale-95 transition">
+          + 添加影视剧
+        </button>
+      </div>
+
+      <div class="flex gap-2 bg-white/60 p-1 rounded-xl text-xs font-bold border border-pink-100">
+        <button id="movie-tab-watched" onclick="switchMovieTab('watched')" class="flex-1 py-2 rounded-lg bg-pink-500 text-white shadow-sm transition">
+          🎬 已看回忆 (<span id="count-watched">0</span>)
+        </button>
+        <button id="movie-tab-wishlist" onclick="switchMovieTab('wishlist')" class="flex-1 py-2 rounded-lg text-gray-500 transition">
+          🍿 想看清单 (<span id="count-wishlist">0</span>)
+        </button>
+      </div>
+
+      <div id="movie-list" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- 弹窗 1：中奖 / 惩罚 / 兑换提示 -->
+  <div id="result-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl">
+      <div class="text-5xl mb-3" id="modal-emoji">🎉</div>
+      <h3 class="text-lg font-bold text-pink-600 mb-1" id="modal-title">恭喜抽中！</h3>
+      <p id="prize-text" class="text-gray-800 font-bold mt-3 text-base"></p>
+      <div id="prize-bonus-box" class="mt-2 mb-4 inline-block bg-pink-50 text-pink-600 text-xs font-semibold px-3 py-1 rounded-full"></div>
+      <button id="modal-confirm-btn" onclick="closeModal('result-modal')" class="w-full py-2.5 bg-pink-500 text-white rounded-xl font-bold mt-2">收进卡包</button>
+    </div>
+  </div>
+
+  <!-- 弹窗 2：管理员后台 -->
+  <div id="admin-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl p-5 max-w-md w-full h-[85vh] flex flex-col shadow-2xl">
+      <div class="flex justify-between items-center pb-3 border-b">
+        <h3 class="font-bold text-gray-800">⚙️ 管理员配置后台</h3>
+        <button onclick="closeModal('admin-modal')" class="text-gray-400 hover:text-gray-600 text-xl">✕</button>
+      </div>
+
+      <div class="flex gap-2 my-3 bg-gray-100 p-1 rounded-xl text-xs font-bold">
+        <button id="admin-tab-gacha" onclick="switchAdminTab('gacha')" class="flex-1 py-2 rounded-lg bg-white text-pink-600 shadow-sm">🔮 扭蛋奖池与惩罚</button>
+        <button id="admin-tab-shop" onclick="switchAdminTab('shop')" class="flex-1 py-2 rounded-lg text-gray-500">🎁 商城商品设置</button>
+      </div>
+
+      <div id="admin-panel-gacha" class="flex-1 flex flex-col min-h-0">
+        <div class="flex-1 overflow-y-auto py-1 space-y-2.5" id="admin-prize-list"></div>
+        <div class="pt-3 mt-2 border-t space-y-2 bg-gray-50 p-3 rounded-2xl">
+          <p class="text-xs font-bold text-gray-600">➕ 添加奖励或惩罚</p>
+          <div class="flex gap-2">
+            <select id="new-prize-kind" class="text-xs px-2.5 py-2 rounded-xl border border-gray-200 bg-white font-bold">
+              <option value="reward">🎁 特权奖励</option>
+              <option value="punishment">😈 专属惩罚</option>
+            </select>
+            <input id="new-prize-name" type="text" placeholder="名称（如：免洗碗券）" class="flex-1 text-sm px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-pink-400" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] text-gray-400 mb-0.5 pl-1">附带积分</label>
+              <input id="new-prize-points" type="number" value="10" min="0" class="w-full text-sm px-2.5 py-1.5 rounded-xl border border-gray-200 bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-400 mb-0.5 pl-1">抽取权重</label>
+              <input id="new-prize-weight" type="number" value="10" min="1" class="w-full text-sm px-2.5 py-1.5 rounded-xl border border-gray-200 bg-white" />
+            </div>
+            <div class="flex items-end">
+              <button onclick="addPrize()" class="w-full py-1.5 bg-pink-500 text-white text-sm font-bold rounded-xl hover:bg-pink-600">添加</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="admin-panel-shop" class="hidden flex-1 flex flex-col min-h-0">
+        <div class="flex-1 overflow-y-auto py-1 space-y-2.5" id="admin-shop-list"></div>
+        <div class="pt-3 mt-2 border-t space-y-2 bg-gray-50 p-3 rounded-2xl">
+          <p class="text-xs font-bold text-gray-600">➕ 上架新兑换商品</p>
+          <div class="flex gap-2">
+            <input id="new-shop-icon" type="text" value="🎁" class="w-12 text-center text-sm px-1 py-2 rounded-xl border border-gray-200 bg-white" />
+            <input id="new-shop-name" type="text" placeholder="商品名称" class="flex-1 text-sm px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-pink-400" />
+          </div>
+          <input id="new-shop-desc" type="text" placeholder="简短说明" class="w-full text-sm px-3 py-1.5 rounded-xl border border-gray-200 focus:outline-none focus:border-pink-400" />
+          <div class="flex gap-2 items-center">
+            <span class="text-xs text-gray-500 pl-1">所需积分：</span>
+            <input id="new-shop-cost" type="number" value="100" min="1" class="w-24 text-sm px-2.5 py-1.5 rounded-xl border border-gray-200 bg-white" />
+            <button onclick="addShopItem()" class="flex-1 py-1.5 bg-pink-500 text-white text-sm font-bold rounded-xl hover:bg-pink-600">上架商品</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 3：添加影视剧 -->
+  <div id="add-movie-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-3.5">
+      <div class="flex justify-between items-center pb-2 border-b">
+        <h3 class="font-bold text-gray-800">🎬 记录影视剧</h3>
+        <button onclick="closeModal('add-movie-modal')" class="text-gray-400 hover:text-gray-600 text-xl">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">影视剧名称 *</label>
+        <input id="movie-title-input" type="text" placeholder="例如：疯狂动物城 / 漫长的季节" class="w-full text-sm px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-pink-400" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">观影状态</label>
+          <select id="movie-status-input" onchange="toggleMovieFormFields()" class="w-full text-sm px-2.5 py-2 rounded-xl border border-gray-200 bg-white">
+            <option value="watched">🎬 已经看过了</option>
+            <option value="wishlist">🍿 加入想看清单</option>
+          </select>
+        </div>
+        <div id="movie-date-box">
+          <label class="block text-xs font-bold text-gray-600 mb-1">观看日期</label>
+          <input id="movie-date-input" type="date" class="w-full text-sm px-2.5 py-1.5 rounded-xl border border-gray-200 bg-white" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">上传海报或票根照片（存入 R2）</label>
+        <input id="movie-poster-file" type="file" accept="image/*" onchange="previewMovieImage(event)" class="w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-pink-50 file:text-pink-600" />
+        <img id="movie-poster-preview" class="hidden mt-2 h-28 w-full object-cover rounded-xl border border-pink-100" />
+      </div>
+
+      <div id="movie-review-box" class="bg-pink-50/60 p-3 rounded-2xl space-y-2">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-bold text-pink-600" id="add-review-role-label">👦 打分与影评</span>
+          <select id="movie-rating-input" class="text-xs px-2 py-1 rounded-lg border border-pink-200 bg-white text-amber-500 font-bold">
+            <option value="5">⭐⭐⭐⭐⭐ (5分)</option>
+            <option value="4">⭐⭐⭐⭐ (4分)</option>
+            <option value="3">⭐⭐⭐ (3分)</option>
+            <option value="2">⭐⭐ (2分)</option>
+            <option value="1">⭐ (1分)</option>
+          </select>
+        </div>
+        <textarea id="movie-review-input" rows="2" placeholder="写下你的观后感或推荐理由..." class="w-full text-xs p-2.5 rounded-xl border border-pink-100 focus:outline-none focus:border-pink-400 bg-white"></textarea>
+      </div>
+
+      <button id="save-movie-btn" onclick="saveNewMovie()" class="w-full py-2.5 bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold rounded-xl shadow-md">
+        保存记录
+      </button>
+    </div>
+  </div>
+
+  <!-- 弹窗 4：填写 / 修改单方影评 -->
+  <div id="edit-review-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-3.5">
+      <div class="flex justify-between items-center pb-2 border-b">
+        <h3 class="font-bold text-gray-800">✍️ 写影评</h3>
+        <button onclick="closeModal('edit-review-modal')" class="text-gray-400 hover:text-gray-600 text-xl">✕</button>
+      </div>
+
+      <p class="text-sm font-bold text-pink-600" id="edit-movie-name"></p>
+
+      <div class="flex justify-between items-center bg-gray-50 px-3 py-2 rounded-xl">
+        <span class="text-sm font-bold" id="edit-role-badge">👦</span>
+        <select id="edit-rating-input" class="text-xs px-2 py-1 rounded-lg border border-gray-200 bg-white text-amber-500 font-bold">
+          <option value="5">⭐⭐⭐⭐⭐ (5分)</option>
+          <option value="4">⭐⭐⭐⭐ (4分)</option>
+          <option value="3">⭐⭐⭐ (3分)</option>
+          <option value="2">⭐⭐ (2分)</option>
+          <option value="1">⭐ (1分)</option>
+        </select>
+      </div>
+
+      <textarea id="edit-review-input" rows="3" placeholder="写下你的专属影评吧..." class="w-full text-sm p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-pink-400"></textarea>
+
+      <button onclick="submitReviewUpdate()" class="w-full py-2.5 bg-pink-500 text-white font-bold rounded-xl">
+        提交影评
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const APP_MODULES = [
+      { id: 'gacha', icon: '🔮', title: '每日扭蛋机', desc: '抽取特权、惩罚与积分', color: 'from-pink-100 to-rose-50 border-pink-200 text-pink-600' },
+      { id: 'shop', icon: '🎁', title: '兑换商城', desc: '积分兑换心仪特权', color: 'from-amber-100 to-orange-50 border-amber-200 text-amber-600' },
+      { id: 'movies', icon: '🎬', title: '观影墙', desc: '双人片单与专属影评', color: 'from-purple-100 to-indigo-50 border-purple-200 text-purple-600' }
+    ];
+
+    let state = { points: 0, last_gacha_date: '', prizes: [], shopItems: [], coupons: [], movies: [] };
+    let currentRole = localStorage.getItem('love_role_v1') || 'boy';
+    let currentMovieTab = 'watched';
+    let selectedPosterFile = null;
+    let editingMovieId = null;
+    let cachedAdminCode = '';
+
+    async function api(url, body = null) {
+      const opts = body ? {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      } : { method: 'GET' };
+      const res = await fetch('/api' + url, opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || '请求失败');
+      return data;
+    }
+
+    async function loadAllData() {
+      try {
+        const data = await api('/init');
+        state = data;
+        document.getElementById('header-subtitle').innerText = '选择一个功能开始吧';
+        renderAll();
+      } catch (err) {
+        document.getElementById('header-subtitle').innerText = '⚠️ 云端连接异常';
+        console.error(err);
+      }
+    }
+
+    function renderAll() {
+      document.getElementById('points-display').innerText = state.points;
+      document.getElementById('shop-points-display').innerText = state.points;
+
+      const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().split('T')[0];
+      const hasChance = state.last_gacha_date !== today;
+      document.getElementById('chance-display').innerText = hasChance ? 1 : 0;
+      const drawBtn = document.getElementById('draw-btn');
+      if (hasChance) {
+        drawBtn.disabled = false;
+        drawBtn.innerText = '扭一下！(免费)';
+        drawBtn.className = 'w-full py-3.5 bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold rounded-2xl shadow-md active:scale-95 transition';
+      } else {
+        drawBtn.disabled = true;
+        drawBtn.innerText = '今日已抽取';
+        drawBtn.className = 'w-full py-3.5 bg-gradient-to-r from-gray-300 to-gray-400 text-white font-bold rounded-2xl shadow-md transition';
+      }
+
+      renderHub();
+      renderOdds();
+      renderCoupons();
+      renderShop();
+      renderMovies();
+      renderAdminPrizeList();
+      renderAdminShopList();
+    }
+
+    // ================= 导航大厅 =================
+    function renderHub() {
+      const grid = document.getElementById('hub-grid');
+      document.getElementById('module-count-label').innerText = `${APP_MODULES.length} 个模块`;
+      grid.innerHTML = APP_MODULES.map(mod => `
+        <button onclick="openModule('${mod.id}')" class="bg-white rounded-3xl p-5 shadow-sm border border-pink-100 hover:border-pink-300 text-left flex flex-col justify-between transition active:scale-95 group">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${mod.color} border flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">${mod.icon}</div>
+          <div>
+            <h4 class="font-bold text-gray-800 text-base">${mod.title}</h4>
+            <p class="text-xs text-gray-400 mt-1 line-clamp-1">${mod.desc}</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function openModule(moduleId) {
+      const mod = APP_MODULES.find(m => m.id === moduleId);
+      if (!mod) return;
+      document.getElementById('view-hub').classList.add('hidden');
+      APP_MODULES.forEach(m => {
+        const el = document.getElementById('view-' + m.id);
+        if (el) { el.classList.add('hidden'); el.classList.remove('view-animate'); }
+      });
+      const targetEl = document.getElementById('view-' + moduleId);
+      targetEl.classList.remove('hidden');
+      void targetEl.offsetWidth;
+      targetEl.classList.add('view-animate');
+      document.getElementById('hub-back-btn').classList.remove('hidden');
+      document.getElementById('header-title').innerText = `${mod.icon} ${mod.title}`;
+      document.getElementById('header-subtitle').innerText = mod.desc;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openHub() {
+      APP_MODULES.forEach(m => document.getElementById('view-' + m.id)?.classList.add('hidden'));
+      const hubEl = document.getElementById('view-hub');
+      hubEl.classList.remove('hidden');
+      hubEl.classList.remove('view-animate');
+      void hubEl.offsetWidth;
+      hubEl.classList.add('view-animate');
+      document.getElementById('hub-back-btn').classList.add('hidden');
+      document.getElementById('header-title').innerText = '💕 专属小宇宙';
+      document.getElementById('header-subtitle').innerText = '选择一个功能开始吧';
+    }
+
+    // ================= 扭蛋机 =================
+    function getTotalWeight() {
+      return state.prizes.reduce((sum, item) => sum + Number(item.weight), 0);
+    }
+
+    function renderOdds() {
+      const total = getTotalWeight();
+      const container = document.getElementById('odds-preview');
+      if (!state.prizes.length) {
+        container.innerHTML = '<p class="text-center text-gray-400">奖池为空</p>';
+        return;
+      }
+      container.innerHTML = state.prizes.map(p => {
+        const percent = total > 0 ? ((p.weight / total) * 100).toFixed(1) : 0;
+        const isPunish = p.kind === 'punishment';
+        const kindTag = isPunish ? '<span class="text-purple-600 bg-purple-100 px-1.5 py-0.5 rounded mr-1">惩罚</span>' : '';
+        const ptsBadge = p.points > 0 ? `<span class="text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded ml-1">+${p.points}分</span>` : '';
+        return `<div class="flex justify-between items-center">
+          <span class="truncate pr-2">${kindTag}${p.name}${ptsBadge}</span>
+          <span class="font-mono ${isPunish ? 'text-purple-600' : 'text-pink-600'} shrink-0">${percent}%</span>
+        </div>`;
+      }).join('');
+    }
+
+    async function playGacha() {
+      const machine = document.getElementById('gacha-machine');
+      const btn = document.getElementById('draw-btn');
+      machine.classList.add('animate-shake');
+      btn.disabled = true;
+      btn.innerText = '正在扭蛋中...';
+
+      try {
+        const [res] = await Promise.all([
+          api('/gacha/roll', {}),
+          new Promise(r => setTimeout(r, 900))
+        ]);
+        machine.classList.remove('animate-shake');
+        const prize = res.prize;
+        const isPunish = prize.kind === 'punishment';
+        const titleEl = document.getElementById('modal-title');
+        const confirmBtn = document.getElementById('modal-confirm-btn');
+
+        if (isPunish) {
+          document.getElementById('modal-emoji').innerText = '😈';
+          titleEl.innerText = '触发专属惩罚啦！';
+          titleEl.className = 'text-lg font-bold text-purple-600 mb-1';
+          confirmBtn.className = 'w-full py-2.5 bg-purple-600 text-white rounded-xl font-bold mt-2';
+          confirmBtn.innerText = '认领惩罚（交由 👦 执行）';
+        } else {
+          document.getElementById('modal-emoji').innerText = '🎉';
+          titleEl.innerText = '恭喜抽中特权！';
+          titleEl.className = 'text-lg font-bold text-pink-600 mb-1';
+          confirmBtn.className = 'w-full py-2.5 bg-pink-500 text-white rounded-xl font-bold mt-2';
+          confirmBtn.innerText = '收进卡包';
+        }
+
+        document.getElementById('prize-text').innerText = prize.name;
+        const bonusBox = document.getElementById('prize-bonus-box');
+        if (prize.points > 0) {
+          bonusBox.innerText = `✨ 额外获得 +${prize.points} 心动积分`;
+          bonusBox.classList.remove('hidden');
+        } else {
+          bonusBox.classList.add('hidden');
+        }
+        document.getElementById('result-modal').classList.remove('hidden');
+        await loadAllData();
+      } catch (err) {
+        machine.classList.remove('animate-shake');
+        alert(err.message);
+        await loadAllData();
+      }
+    }
+
+    async function resetChance() {
+      await api('/gacha/reset', {});
+      await loadAllData();
+    }
+
+    // ================= 卡包 =================
+    function renderCoupons() {
+      const listEl = document.getElementById('coupon-list');
+      const unusedCount = state.coupons.filter(c => !c.used).length;
+      document.getElementById('coupon-count').innerText = `${unusedCount} 张可用`;
+
+      if (!state.coupons.length) {
+        listEl.innerHTML = '<li class="text-center text-gray-400 py-4 text-xs">卡包空空如也~</li>';
+        return;
+      }
+
+      listEl.innerHTML = state.coupons.map(c => {
+        const isPunish = c.kind === 'punishment';
+        const cardBg = c.used ? 'bg-gray-50 opacity-60' : (isPunish ? 'bg-purple-50/70 border border-purple-100' : 'bg-pink-50/60');
+        let btnHtml = '';
+        if (c.used) {
+          btnHtml = '<span class="text-xs text-gray-400 px-2.5 py-1">已使用</span>';
+        } else if (isPunish) {
+          btnHtml = `<button onclick="useCoupon(${c.id}, true, '${c.name}')" class="text-xs bg-purple-600 text-white px-3 py-1.5 rounded-lg shrink-0 ml-2 font-bold">👦 使用</button>`;
+        } else {
+          btnHtml = `<button onclick="useCoupon(${c.id}, false, '${c.name}')" class="text-xs bg-pink-500 text-white px-3 py-1.5 rounded-lg shrink-0 ml-2">使用</button>`;
+        }
+        return `
+          <li class="p-3 ${cardBg} rounded-xl flex justify-between items-center">
+            <div>
+              <div class="font-medium ${c.used ? 'line-through text-gray-400' : (isPunish ? 'text-purple-900' : 'text-gray-800')}">${c.name}</div>
+              <div class="text-[11px] ${isPunish && !c.used ? 'text-purple-500' : 'text-gray-400'}">${c.source}</div>
+            </div>
+            ${btnHtml}
+          </li>
+        `;
+      }).join('');
+    }
+
+    async function useCoupon(id, isPunish, name) {
+      let passcode = '';
+      if (isPunish) {
+        passcode = prompt(`😈 此惩罚券仅限 👦 使用！\n请输入管理员暗号确认执行“${name}”：`);
+        if (passcode === null) return;
+      } else {
+        if (!confirm(`确定现在使用“${name}”吗？`)) return;
+      }
+      try {
+        await api('/coupons/use', { id, passcode });
+        await loadAllData();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    // ================= 兑换商城 =================
+    function renderShop() {
+      const grid = document.getElementById('shop-grid');
+      grid.innerHTML = state.shopItems.map(item => {
+        const canAfford = state.points >= item.cost;
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-pink-100 flex flex-col justify-between">
+            <div>
+              <div class="text-3xl mb-2">${item.icon || '🎁'}</div>
+              <h3 class="font-bold text-gray-800 text-sm leading-snug">${item.name}</h3>
+              <p class="text-xs text-gray-400 mt-1 line-clamp-2">${item.desc || '专属兑换特权'}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-pink-50 flex items-center justify-between">
+              <span class="text-xs font-bold text-pink-600">💖 ${item.cost}</span>
+              <button onclick="redeemItem(${item.id}, '${item.name}', ${item.cost})" class="text-xs px-3 py-1.5 rounded-xl font-bold transition ${canAfford ? 'bg-pink-500 text-white active:scale-95' : 'bg-gray-100 text-gray-400'}">
+                兑换
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function redeemItem(itemId, name, cost) {
+      if (state.points < cost) return alert(`心动积分还差 ${cost - state.points} 分哦~`);
+      if (!confirm(`确定花费 ${cost} 心动积分兑换“${name}”吗？`)) return;
+      try {
+        const res = await api('/shop/redeem', { itemId });
+        document.getElementById('modal-emoji').innerText = '🛍️';
+        document.getElementById('modal-title').innerText = '兑换成功！';
+        document.getElementById('modal-title').className = 'text-lg font-bold text-pink-600 mb-1';
+        document.getElementById('modal-confirm-btn').className = 'w-full py-2.5 bg-pink-500 text-white rounded-xl font-bold mt-2';
+        document.getElementById('modal-confirm-btn').innerText = '收进卡包';
+        document.getElementById('prize-text').innerText = res.fullName;
+        document.getElementById('prize-bonus-box').innerText = `已消耗 ${res.cost} 心动积分`;
+        document.getElementById('prize-bonus-box').classList.remove('hidden');
+        document.getElementById('result-modal').classList.remove('hidden');
+        await loadAllData();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    // ================= 观影墙 =================
+    function setRole(role) {
+      currentRole = role;
+      localStorage.setItem('love_role_v1', role);
+      const boyBtn = document.getElementById('role-boy');
+      const girlBtn = document.getElementById('role-girl');
+      if (role === 'boy') {
+        boyBtn.className = 'w-10 h-8 rounded-lg bg-white shadow-sm text-base flex items-center justify-center transition scale-105';
+        girlBtn.className = 'w-10 h-8 rounded-lg text-base opacity-45 flex items-center justify-center transition';
+      } else {
+        girlBtn.className = 'w-10 h-8 rounded-lg bg-white shadow-sm text-base flex items-center justify-center transition scale-105';
+        boyBtn.className = 'w-10 h-8 rounded-lg text-base opacity-45 flex items-center justify-center transition';
+      }
+      renderMovies();
+    }
+
+    function switchMovieTab(tab) {
+      currentMovieTab = tab;
+      const watchedBtn = document.getElementById('movie-tab-watched');
+      const wishlistBtn = document.getElementById('movie-tab-wishlist');
+      watchedBtn.className = tab === 'watched' ? 'flex-1 py-2 rounded-lg bg-pink-500 text-white shadow-sm transition' : 'flex-1 py-2 rounded-lg text-gray-500 transition';
+      wishlistBtn.className = tab === 'wishlist' ? 'flex-1 py-2 rounded-lg bg-pink-500 text-white shadow-sm transition' : 'flex-1 py-2 rounded-lg text-gray-500 transition';
+      renderMovies();
+    }
+
+    function renderMovies() {
+      const watchedList = state.movies.filter(m => m.status === 'watched');
+      const wishlist = state.movies.filter(m => m.status === 'wishlist');
+      document.getElementById('count-watched').innerText = watchedList.length;
+      document.getElementById('count-wishlist').innerText = wishlist.length;
+
+      const listToShow = currentMovieTab === 'watched' ? watchedList : wishlist;
+      const container = document.getElementById('movie-list');
+
+      if (!listToShow.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-gray-400 text-xs border border-pink-100">暂无记录，快点右上角添加吧~</div>`;
+        return;
+      }
+
+      container.innerHTML = listToShow.map(m => {
+        const uploaderBadge = m.added_by === 'girl' ? '<span class="text-xs bg-pink-50 px-1.5 py-0.5 rounded-md">👧</span>' : '<span class="text-xs bg-blue-50 px-1.5 py-0.5 rounded-md">👦</span>';
+        const posterHtml = m.poster_url ? `<img src="${m.poster_url}" class="w-full h-44 object-cover rounded-xl mb-3 border border-pink-50" />` : '';
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-pink-100 space-y-3">
+            ${posterHtml}
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="font-bold text-gray-800 text-base">${m.title}</h3>
+                  ${uploaderBadge}
+                </div>
+                ${m.watch_date ? `<p class="text-[11px] text-gray-400 mt-0.5">📅 ${m.watch_date}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${m.status === 'wishlist' ? `<button onclick="markAsWatched(${m.id})" class="text-xs bg-pink-500 text-white px-2.5 py-1 rounded-lg font-bold">打卡已看</button>` : ''}
+                <button onclick="deleteMovie(${m.id})" class="text-xs text-gray-300 hover:text-red-400">删</button>
+              </div>
+            </div>
+            <div class="space-y-2 pt-1">
+              <div class="bg-blue-50/60 rounded-xl p-2.5 text-xs space-y-1">
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-blue-700">👦 ${m.boy_rating ? '⭐'.repeat(m.boy_rating) : ''}</span>
+                  ${currentRole === 'boy' ? `<button onclick="openEditReviewModal(${m.id})" class="text-[11px] text-blue-600 underline">${m.boy_review ? '修改' : '✍️ 写影评'}</button>` : ''}
+                </div>
+                <p class="text-gray-600 leading-relaxed">${m.boy_review || '<span class="text-gray-400 italic">暂时还没写影评哦~</span>'}</p>
+              </div>
+              <div class="bg-pink-50/70 rounded-xl p-2.5 text-xs space-y-1">
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-pink-700">👧 ${m.girl_rating ? '⭐'.repeat(m.girl_rating) : ''}</span>
+                  ${currentRole === 'girl' ? `<button onclick="openEditReviewModal(${m.id})" class="text-[11px] text-pink-600 underline">${m.girl_review ? '修改' : '✍️ 写影评'}</button>` : ''}
+                </div>
+                <p class="text-gray-600 leading-relaxed">${m.girl_review || '<span class="text-gray-400 italic">暂时还没写影评哦~</span>'}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAddMovieModal() {
+      selectedPosterFile = null;
+      document.getElementById('movie-title-input').value = '';
+      document.getElementById('movie-review-input').value = '';
+      document.getElementById('movie-poster-file').value = '';
+      document.getElementById('movie-poster-preview').classList.add('hidden');
+      document.getElementById('movie-date-input').value = new Date().toISOString().split('T')[0];
+      document.getElementById('add-review-role-label').innerText = currentRole === 'boy' ? '👦 打分与影评' : '👧 打分与影评';
+      toggleMovieFormFields();
+      document.getElementById('add-movie-modal').classList.remove('hidden');
+    }
+
+    function toggleMovieFormFields() {
+      const status = document.getElementById('movie-status-input').value;
+      document.getElementById('movie-date-box').classList.toggle('hidden', status !== 'watched');
+    }
+
+    function previewMovieImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      selectedPosterFile = file;
+      const previewEl = document.getElementById('movie-poster-preview');
+      previewEl.src = URL.createObjectURL(file);
+      previewEl.classList.remove('hidden');
+    }
+
+    async function saveNewMovie() {
+      const title = document.getElementById('movie-title-input').value.trim();
+      if (!title) return alert('请输入影视剧名称！');
+
+      const btn = document.getElementById('save-movie-btn');
+      btn.disabled = true;
+      btn.innerText = '正在保存并上传...';
+
+      try {
+        let poster_url = '';
+        if (selectedPosterFile) {
+          const formData = new FormData();
+          formData.append('file', selectedPosterFile);
+          const upRes = await fetch('/api/upload', { method: 'POST', body: formData });
+          const upData = await upRes.json();
+          if (!upRes.ok) throw new Error(upData.error || '图片上传失败');
+          poster_url = upData.url;
+        }
+
+        const status = document.getElementById('movie-status-input').value;
+        await api('/movies', {
+          title,
+          status,
+          watch_date: status === 'watched' ? document.getElementById('movie-date-input').value : '',
+          poster_url,
+          added_by: currentRole,
+          rating: status === 'watched' ? parseInt(document.getElementById('movie-rating-input').value) : 0,
+          review: document.getElementById('movie-review-input').value.trim()
+        });
+
+        closeModal('add-movie-modal');
+        switchMovieTab(status);
+        await loadAllData();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '保存记录';
+      }
+    }
+
+    async function markAsWatched(id) {
+      const watch_date = new Date().toISOString().split('T')[0];
+      await api('/movies/update', { id, action: 'mark_watched', watch_date });
+      await loadAllData();
+      switchMovieTab('watched');
+      openEditReviewModal(id);
+    }
+
+    function openEditReviewModal(id) {
+      const movie = state.movies.find(m => m.id === id);
+      if (!movie) return;
+      editingMovieId = id;
+      document.getElementById('edit-movie-name').innerText = `🎬 《${movie.title}》`;
+      document.getElementById('edit-role-badge').innerText = currentRole === 'boy' ? '👦' : '👧';
+      document.getElementById('edit-rating-input').value = (currentRole === 'boy' ? movie.boy_rating : movie.girl_rating) || 5;
+      document.getElementById('edit-review-input').value = (currentRole === 'boy' ? movie.boy_review : movie.girl_review) || '';
+      document.getElementById('edit-review-modal').classList.remove('hidden');
+    }
+
+    async function submitReviewUpdate() {
+      await api('/movies/update', {
+        id: editingMovieId,
+        role: currentRole,
+        rating: parseInt(document.getElementById('edit-rating-input').value),
+        review: document.getElementById('edit-review-input').value.trim()
+      });
+      closeModal('edit-review-modal');
+      await loadAllData();
+    }
+
+    async function deleteMovie(id) {
+      if (!confirm('确定删除这条观影记录吗？')) return;
+      await api('/movies/delete', { id });
+      await loadAllData();
+    }
+
+    // ================= 管理员后台 =================
+    async function openAdminModal() {
+      const pwd = prompt('请输入管理员暗号（默认 520）：');
+      if (!pwd) return;
+      try {
+        await api('/admin/verify', { passcode: pwd });
+        cachedAdminCode = pwd;
+        document.getElementById('admin-modal').classList.remove('hidden');
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function switchAdminTab(tab) {
+      const gachaBtn = document.getElementById('admin-tab-gacha');
+      const shopBtn = document.getElementById('admin-tab-shop');
+      const gachaPanel = document.getElementById('admin-panel-gacha');
+      const shopPanel = document.getElementById('admin-panel-shop');
+      gachaBtn.className = tab === 'gacha' ? 'flex-1 py-2 rounded-lg bg-white text-pink-600 shadow-sm' : 'flex-1 py-2 rounded-lg text-gray-500';
+      shopBtn.className = tab === 'shop' ? 'flex-1 py-2 rounded-lg bg-white text-pink-600 shadow-sm' : 'flex-1 py-2 rounded-lg text-gray-500';
+      gachaPanel.classList.toggle('hidden', tab !== 'gacha');
+      shopPanel.classList.toggle('hidden', tab !== 'shop');
+    }
+
+    function renderAdminPrizeList() {
+      const total = getTotalWeight();
+      document.getElementById('admin-prize-list').innerHTML = state.prizes.map(p => {
+        const percent = total > 0 ? ((p.weight / total) * 100).toFixed(1) : 0;
+        const isPunish = p.kind === 'punishment';
+        return `
+          <div class="p-3 ${isPunish ? 'bg-purple-50/70 border-purple-200' : 'bg-pink-50/50 border-pink-100'} rounded-xl border text-sm space-y-2">
+            <div class="flex justify-between items-center gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <select onchange="updatePrize(${p.id}, this.value, ${p.points}, ${p.weight})" class="text-[11px] px-1.5 py-0.5 rounded border bg-white font-bold ${isPunish ? 'text-purple-600 border-purple-200' : 'text-pink-600 border-pink-200'}">
+                  <option value="reward" ${!isPunish ? 'selected' : ''}>🎁 奖励</option>
+                  <option value="punishment" ${isPunish ? 'selected' : ''}>😈 惩罚</option>
+                </select>
+                <span class="font-bold text-gray-800 truncate">${p.name}</span>
+              </div>
+              <button onclick="deletePrize(${p.id}, '${p.name}')" class="text-red-400 text-xs shrink-0">删除</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="${isPunish ? 'text-purple-600' : 'text-pink-600'} font-medium">概率：${percent}%</span>
+              <div class="flex items-center gap-2">
+                <label class="flex items-center gap-1 text-gray-500"><span>积分</span>
+                  <input type="number" min="0" value="${p.points}" onchange="updatePrize(${p.id}, '${p.kind}', this.value, ${p.weight})" class="w-14 text-center py-1 border rounded-lg bg-white text-gray-800" />
+                </label>
+                <label class="flex items-center gap-1 text-gray-500"><span>权重</span>
+                  <input type="number" min="1" value="${p.weight}" onchange="updatePrize(${p.id}, '${p.kind}', ${p.points}, this.value)" class="w-14 text-center py-1 border rounded-lg bg-white text-gray-800" />
+                </label>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function updatePrize(id, kind, points, weight) {
+      await api('/admin/prize/update', { passcode: cachedAdminCode, id, kind, points: Number(points), weight: Number(weight) });
+      await loadAllData();
+    }
+    async function deletePrize(id, name) {
+      if (!confirm(`确定删除“${name}”吗？`)) return;
+      await api('/admin/prize/delete', { passcode: cachedAdminCode, id });
+      await loadAllData();
+    }
+    async function addPrize() {
+      const kind = document.getElementById('new-prize-kind').value;
+      const name = document.getElementById('new-prize-name').value.trim();
+      const points = parseInt(document.getElementById('new-prize-points').value) || 0;
+      const weight = parseInt(document.getElementById('new-prize-weight').value) || 10;
+      if (!name) return alert('请填写名称！');
+      await api('/admin/prize/add', { passcode: cachedAdminCode, kind, name, points, weight });
+      document.getElementById('new-prize-name').value = '';
+      await loadAllData();
+    }
+
+    function renderAdminShopList() {
+      document.getElementById('admin-shop-list').innerHTML = state.shopItems.map(item => `
+        <div class="p-3 bg-pink-50/50 rounded-xl border border-pink-100 text-sm flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-gray-800 truncate">${item.icon || '🎁'} ${item.name}</div>
+            <div class="text-xs text-gray-400 truncate">${item.desc || '无描述'}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label class="flex items-center gap-1 text-xs text-gray-500"><span>💖</span>
+              <input type="number" min="1" value="${item.cost}" onchange="updateShopCost(${item.id}, this.value)" class="w-16 text-center py-1 border rounded-lg bg-white text-gray-800" />
+            </label>
+            <button onclick="deleteShopItem(${item.id}, '${item.name}')" class="text-red-400 text-xs">删除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function updateShopCost(id, cost) {
+      await api('/admin/shop/update', { passcode: cachedAdminCode, id, cost: Number(cost) });
+      await loadAllData();
+    }
+    async function deleteShopItem(id, name) {
+      if (!confirm(`确定下架“${name}”吗？`)) return;
+      await api('/admin/shop/delete', { passcode: cachedAdminCode, id });
+      await loadAllData();
+    }
+    async function addShopItem() {
+      const icon = document.getElementById('new-shop-icon').value.trim() || '🎁';
+      const name = document.getElementById('new-shop-name').value.trim();
+      const desc = document.getElementById('new-shop-desc').value.trim();
+      const cost = parseInt(document.getElementById('new-shop-cost').value) || 100;
+      if (!name) return alert('请填写商品名称！');
+      await api('/admin/shop/add', { passcode: cachedAdminCode, icon, name, desc, cost });
+      document.getElementById('new-shop-name').value = '';
+      document.getElementById('new-shop-desc').value = '';
+      await loadAllData();
+    }
+
+    function toggleOdds() { document.getElementById('odds-preview').classList.toggle('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    setRole(currentRole);
+    loadAllData();
+  </script>
+</body>
+</html>
